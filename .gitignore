@@ -1,0 +1,15 @@
+# Arquivos do sistema
+.vscode/
+AppData/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# Arquivos temporários
+*.tmp
+*.bak
+*~
+
+# Cache
+*.cache

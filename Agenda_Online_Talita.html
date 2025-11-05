@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Agenda Online - Talita</title>
+  <link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+  <header>
+    <h1 id="headerTitle">Agenda Online</h1>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="main-menu-container" id="mainMenuContainer" style="display:none">
+        <button class="main-menu-btn" onclick="toggleMainMenu()">
+          <span>Menu</span>
+          <span style="font-size:12px">▼</span>
+        </button>
+        <div id="mainMenu" class="main-menu" style="display:none">
+          <div class="main-menu-item" onclick="scrollToCalendar();toggleMainMenu()">Agenda</div>
+          <div class="main-menu-item" onclick="openDashboard();toggleMainMenu()">📊 Dashboard</div>
+          <div class="main-menu-item" onclick="openSearch();toggleMainMenu()">🔍 Busca e Filtros</div>
+          <div class="main-menu-item" onclick="scrollToAttendments();toggleMainMenu()">Atendimentos do Dia</div>
+          <div class="main-menu-item" onclick="scrollToRooms();toggleMainMenu()">Agendamento de Salas</div>
+          <div class="main-menu-item" onclick="scrollToDeliveries();toggleMainMenu()">Entregas</div>
+          <div class="main-menu-item" onclick="openNotifications();toggleMainMenu()">🔔 Notificações</div>
+          <div class="main-menu-item" onclick="printCalendar();toggleMainMenu()">Imprimir Agenda</div>
+          <div class="main-menu-item" onclick="scrollToReports();toggleMainMenu()">Relatórios</div>
+        </div>
+      </div>
+      <div class="account-menu-container">
+      <button class="account-menu-btn" onclick="toggleAccountMenu()">
+        <span>Conta</span>
+        <span style="font-size:12px">▼</span>
+      </button>
+      <div id="accountMenu" class="account-menu" style="display:none">
+        <div class="account-menu-header">
+          <div class="account-info">
+            <div class="account-name" id="accountUserName">-</div>
+            <div class="account-email" id="accountUserEmail">-</div>
+          </div>
+        </div>
+        <div class="account-menu-divider"></div>
+        <div class="account-menu-item" onclick="openChangePassword()">
+          <span>🔒</span> Trocar Senha
+        </div>
+        <div class="account-menu-item" onclick="logout()">
+          <span>🚪</span> Sair
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="login" class="card" style="max-width:420px;margin:40px auto;">
+      <h2 style="margin-top:0">Acesso Administrativo</h2>
+      <label class="label">Usuário</label>
+      <input id="username" type="text" value="" placeholder="Usuário" />
+      <label class="label">Senha</label>
+      <input id="password" type="password" placeholder="Senha" />
+      <div style="margin-top:12px;text-align:right"><button id="btnLogin">Entrar</button></div>
+      <div class="adminLinks">
+        <a href="#" id="linkFirstAccess" onclick="event.preventDefault(); openFirstAccess();">Criar primeiro acesso</a>
+        <a href="#" id="linkForgotPassword" onclick="event.preventDefault(); openForgotPassword();">Esqueci senha</a>
+      </div>
+    </div>
+
+    <!-- Modal Criar Primeiro Acesso -->
+    <div id="modalFirstAccess" class="modal">
+      <div class="modalContent">
+        <h3>Criar Usuário</h3>
+        <label class="label">Nome de Usuário</label>
+        <input id="newUsername" type="text" placeholder="Digite o nome de usuário" />
+        <label class="label">Email</label>
+        <input id="newEmail" type="email" placeholder="Digite seu email" />
+        <label class="label">Senha</label>
+        <input id="newPassword" type="password" placeholder="Digite a senha" />
+        <label class="label">Confirmar Senha</label>
+        <input id="confirmPassword" type="password" placeholder="Confirme a senha" />
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button onclick="closeFirstAccess()">Cancelar</button>
+          <button id="btnCreateAccess">Criar Usuário</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Esqueci Senha -->
+    <div id="modalForgotPassword" class="modal">
+      <div class="modalContent">
+        <h3>Recuperar Senha</h3>
+        <p style="font-size:13px;color:#666;margin-bottom:12px">Digite seu email cadastrado. Enviaremos um link de recuperação de senha.</p>
+        <label class="label">Email</label>
+        <input id="recoverEmail" type="email" placeholder="Digite seu email cadastrado" />
+        <div id="recoveryMessage" style="margin-top:12px;padding:8px;border-radius:4px;display:none"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button onclick="closeForgotPassword()">Cancelar</button>
+          <button id="btnRecoverPassword">Enviar Email de Recuperação</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Trocar Senha -->
+    <div id="modalChangePassword" class="modal">
+      <div class="modalContent">
+        <h3>Trocar Senha</h3>
+        <label class="label">Senha Atual</label>
+        <input id="currentPassword" type="password" placeholder="Digite sua senha atual" />
+        <label class="label">Nova Senha</label>
+        <input id="newPasswordChange" type="password" placeholder="Digite a nova senha" />
+        <label class="label">Confirmar Nova Senha</label>
+        <input id="confirmPasswordChange" type="password" placeholder="Confirme a nova senha" />
+        <div id="changePasswordMessage" style="margin-top:12px;padding:8px;border-radius:4px;display:none"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button onclick="closeChangePassword()">Cancelar</button>
+          <button id="btnChangePassword">Alterar Senha</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="app" style="display:none">
+      <div class="layout">
+        <div>
+          <div class="card">
+            <div class="calendarHeader">
+              <div>
+                <button id="prevMonth">◀</button>
+                <button id="todayBtn">Hoje</button>
+                <button id="nextMonth">▶</button>
+              </div>
+              <div><strong id="monthLabel"></strong></div>
+            </div>
+            <div class="calGrid" id="weekNames">
+              <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+            </div>
+            <div class="calGrid" id="calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px;min-height:600px"></div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>Atendimentos do dia</h3>
+            <div id="dayList" class="list"></div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h3>ATENDIMENTO DO DIA</h3>
+            <label class="label">Data e hora</label>
+            <input id="dateTime" type="datetime-local" />
+            <label class="label">Assunto</label>
+            <input id="assunto" type="text" />
+            <label class="label">Número do ticket</label>
+            <input id="ticket" type="text" />
+            <label class="label">Núcleo de atendimento</label>
+            <input id="nucleo" type="text" />
+            <label class="label">Status</label>
+            <select id="status">
+              <option value="pendente">Pendente</option>
+              <option value="em_andamento">Em Andamento</option>
+              <option value="concluido">Concluído</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+            <label class="label">Observações</label>
+            <textarea id="obs" rows="3"></textarea>
+
+            <label class="label">Anexos (documentos, planilhas, imagens)</label>
+            <input id="fileInput" type="file" multiple />
+
+            <label class="label">Links (separe por vírgula)</label>
+            <input id="links" type="text" placeholder="https://... , https://..." />
+
+            <div style="margin-top:10px;text-align:right">
+              <button id="addEventBtn">Adicionar</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>AGENDAMENTO DE SALA</h3>
+            <label class="label">Data e hora</label>
+            <input id="roomDateTime" type="datetime-local" />
+            <label class="label">Sala</label>
+            <input id="roomName" type="text" placeholder="Nome da sala" />
+            <label class="label">Quem agendou</label>
+            <input id="roomBookedBy" type="text" placeholder="Nome de quem agendou" />
+            <label class="label">Observações</label>
+            <textarea id="roomObs" rows="3" placeholder="Observações sobre o agendamento"></textarea>
+
+            <div style="margin-top:10px;text-align:right">
+              <button id="addRoomBtn">Agendar Sala</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>Salas Agendadas</h3>
+            <div id="roomList" class="list"></div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>ENTREGAS</h3>
+            <label class="label">Data e hora</label>
+            <input id="deliveryDateTime" type="datetime-local" />
+            <label class="label">De onde é a entrega</label>
+            <input id="deliveryFrom" type="text" placeholder="Origem da entrega" />
+            <label class="label">Quem recebeu</label>
+            <input id="deliveryReceivedBy" type="text" placeholder="Nome de quem recebeu" />
+            <label class="label">Observações</label>
+            <textarea id="deliveryObs" rows="3" placeholder="Observações sobre a entrega"></textarea>
+
+            <div style="margin-top:10px;text-align:right">
+              <button id="addDeliveryBtn">Registrar Entrega</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>Entregas Registradas</h3>
+            <div id="deliveryList" class="list"></div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>Relatórios</h3>
+            <label class="label">Tipo de Relatório</label>
+            <select id="reportType" style="width:100%">
+              <option value="diario">Diário</option>
+              <option value="semanal">Semanal</option>
+              <option value="mensal" selected>Mensal</option>
+            </select>
+            <div id="reportDiarioFields" style="display:none">
+              <label class="label" style="margin-top:8px">Data</label>
+              <input id="reportDate" type="date" style="width:100%" />
+            </div>
+            <div id="reportSemanalFields" style="display:none">
+              <label class="label" style="margin-top:8px">Semana</label>
+              <input id="reportWeek" type="week" style="width:100%" />
+            </div>
+            <div id="reportMensalFields">
+              <label class="label" style="margin-top:8px">Mês</label>
+              <input id="reportMonth" type="month" style="width:100%" />
+            </div>
+            <div style="margin-top:8px" class="buttons">
+              <button id="genReport">Gerar Relatório</button>
+              <button id="printReport">Imprimir</button>
+            </div>
+            <div style="margin-top:8px">
+              <p style="font-size:13px;color:#6b0b3a">Você pode incluir imagens e anexos nos atendimentos. Ao gerar o relatório, eles serão incorporados.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Modal -->
+      <div id="modal" class="modal">
+        <div class="modalContent">
+          <h3 id="modalTitle">Detalhes</h3>
+          <div id="modalBody"></div>
+          <div style="text-align:right;margin-top:12px"><button id="closeModal">Fechar</button></div>
+        </div>
+      </div>
+
+      <!-- Modal Dashboard -->
+      <div id="modalDashboard" class="modal">
+        <div class="modalContent" style="max-width:900px;max-height:90vh;overflow-y:auto">
+          <h3>📊 Dashboard de Estatísticas</h3>
+          <div id="dashboardContent"></div>
+          <div style="text-align:right;margin-top:12px">
+            <button onclick="exportDashboardToWord()">📄 Exportar para Word</button>
+            <button onclick="document.getElementById('modalDashboard').classList.remove('open')">Fechar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Busca e Filtros -->
+      <div id="modalSearch" class="modal">
+        <div class="modalContent" style="max-width:700px">
+          <h3>🔍 Busca e Filtros Avançados</h3>
+          <div style="margin-bottom:16px">
+            <label class="label">Buscar</label>
+            <input id="searchInput" type="text" placeholder="Digite para buscar (nome, ticket, assunto, núcleo...)" style="width:100%" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+            <div>
+              <label class="label">Tipo</label>
+              <select id="filterType" style="width:100%">
+                <option value="">Todos</option>
+                <option value="event">Atendimentos</option>
+                <option value="room">Salas</option>
+                <option value="delivery">Entregas</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Status</label>
+              <select id="filterStatus" style="width:100%">
+                <option value="">Todos</option>
+                <option value="pendente">Pendente</option>
+                <option value="em_andamento">Em Andamento</option>
+                <option value="concluido">Concluído</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+            <div>
+              <label class="label">Data Inicial</label>
+              <input id="filterDateStart" type="date" style="width:100%" />
+            </div>
+            <div>
+              <label class="label">Data Final</label>
+              <input id="filterDateEnd" type="date" style="width:100%" />
+            </div>
+          </div>
+          <div style="margin-bottom:16px">
+            <label class="label">Núcleo/Departamento</label>
+            <input id="filterNucleo" type="text" placeholder="Filtrar por núcleo" style="width:100%" />
+          </div>
+          <div id="searchResults" style="max-height:400px;overflow-y:auto;border:1px solid #fde6ef;border-radius:4px;padding:12px;margin-bottom:16px">
+            <em>Digite ou selecione filtros para buscar</em>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button onclick="clearSearch()">Limpar</button>
+            <button onclick="applySearch()">Buscar</button>
+            <button onclick="document.getElementById('modalSearch').classList.remove('open')">Fechar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Notificações -->
+      <div id="modalNotifications" class="modal">
+        <div class="modalContent" style="max-width:600px">
+          <h3>🔔 Notificações e Lembretes</h3>
+          <div id="notificationsContent" style="max-height:500px;overflow-y:auto">
+            <div id="notificationsList"></div>
+          </div>
+          <div style="text-align:right;margin-top:12px">
+            <button onclick="clearAllNotifications()">Limpar Todas</button>
+            <button onclick="document.getElementById('modalNotifications').classList.remove('open')">Fechar</button>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="footer-content">
+          <p><strong>Agenda Online</strong></p>
+          <p>Sistema de gerenciamento de atendimentos</p>
+          <div class="footer-links">
+            <a href="#">Sobre</a>
+            <a href="#">Suporte</a>
+            <a href="#">Política de Privacidade</a>
+            <a href="#">Termos de Uso</a>
+          </div>
+          <div class="footer-copyright">
+            © 2025 Agenda Online. Desenvolvido para uso pessoal — Tema rosa claro
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Footer na página de login -->
+    <footer id="loginFooter" style="display:none;">
+      <div class="footer-content">
+        <p><strong>Agenda Online — Talita</strong></p>
+        <p>Sistema de gerenciamento de atendimentos</p>
+        <div class="footer-links">
+          <a href="#">Sobre</a>
+          <a href="#">Suporte</a>
+          <a href="#">Política de Privacidade</a>
+          <a href="#">Termos de Uso</a>
+        </div>
+        <div class="footer-copyright">
+          © 2025 Agenda Online. Desenvolvido para uso pessoal — Tema rosa claro
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="js/app.js"></script>
+
+
